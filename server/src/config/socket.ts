@@ -7,11 +7,12 @@ export const setupSocket = (io: Server) => {
 
         socket.on("join", (userId: string) => {
             onlineUsers[userId] = socket.id;
+            socket.join(userId);
             io.emit("online-users", Object.keys(onlineUsers));
         });
 
         socket.on("send-message", (data) => {
-            const receiverSocket = onlineUsers[data.receiverId];
+            const receiverSocket = onlineUsers[data.receiver];
             if (receiverSocket) {
                 io.to(receiverSocket).emit("receive-message", data);
             }
@@ -29,3 +30,4 @@ export const setupSocket = (io: Server) => {
 
     });
 };
+

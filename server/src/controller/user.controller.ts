@@ -11,10 +11,17 @@ export const getMe = async (req: AuthRequest, res: Response) => {
     res.json(user);
 }
 export const searchUser = async (req: Request, res: Response) => {
-    const query = req.query.q as string;
-    if (!query) return res.json([])
-    const users = await User.findOne({
-        username: { $regex: query, $option: "i" }
-    }).select("-password");
-    res.json(users);
+    try {
+        const q = (req.query.q as string) || "";
+
+        const filter = q && q.trim().length > 0
+            ? { username: { $regex: q, $options: "i" } }
+            : {};
+
+        const users = await User.find(filter).select("-password").limit(50);
+        return res.json(Array.isArray(users) ? users : []);
+    } catch (err) {
+        console.error("searchUser error:", err);
+        return res.status(500).json({ msg: "Search failed", error: String(err) });
+    }
 }

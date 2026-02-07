@@ -1,14 +1,24 @@
 import api from "../api/axio";
-import { Children, createContext, useEffect, useState } from "react";
+import { createContext, useEffect, useState } from "react";
 
-export const AuthContect = createContext<any>(null);
+interface UserData {
+  _id: string;
+  username?: string;
+  email?: string;
+}
 
-export const AuthProvider = ({ Children }: any) => {
-  const [user, setUser] = useState<any>(null);
+interface AuthContextType {
+  user: UserData | null;
+  setUser: (user: UserData | null) => void;
+}
+
+export const AuthContext = createContext<AuthContextType | null>(null);
+export const AuthProvider = ({ children }: any) => {
+  const [user, setUser] = useState<UserData | null>(null);
 
   const getMe = async () => {
     try {
-      const res = await api.get("/user/me");
+      const res = await api.get("/users/me");
       setUser(res.data);
     } catch {
       setUser(null);
@@ -18,8 +28,8 @@ export const AuthProvider = ({ Children }: any) => {
     if (localStorage.getItem("token")) getMe();
   }, []);
   return (
-    <AuthContect.Provider value={{ user, setUser }}>
-      {Children}
-    </AuthContect.Provider>
+    <AuthContext.Provider value={{ user, setUser }}>
+      {children}
+    </AuthContext.Provider>
   );
 };

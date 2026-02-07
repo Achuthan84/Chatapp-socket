@@ -1,7 +1,9 @@
 import express from "express";
 import { sendMssage, getMessage } from "../controller/message.controller.js";
-import { Protect } from "../middleware/middleware.js";
+import { Protect } from "../middleware/auth.middleware.js";
+import { upload } from "../middleware/upload.middleware.js";
 const router = express.Router();
-router.post('/', Protect, sendMssage);
+// Accept multipart/form-data with optional file field named 'file'
+router.post('/', Protect, upload.single('file'), sendMssage);
 router.get('/:userId', Protect, getMessage);
 export default router;

@@ -17,16 +17,34 @@ connectDB();
 const app = express();
 const server = http.createServer(app);
 
+const allowedOrigins = [
+  process.env.CLIENT_URL,
+  "http://localhost:5173",
+  "http://localhost:5174",
+  "http://localhost:5175",
+].filter(Boolean) as string[];
+
 const io = new Server(server, {
   cors: {
-    origin: "http://localhost:5173",
+    origin: allowedOrigins.length ? allowedOrigins : "*",
     methods: ["GET", "POST"],
   },
 });
 
 setupSocket(io);
 
-app.use(cors());
+// Store io instance in app.locals for routes to use
+app.locals.io = io;
+
+// Enable CORS for API routes. Allow Vite dev server origins and reflect origin when possible.
+app.use(
+  cors({
+    origin: allowedOrigins.length ? allowedOrigins : true,
+    credentials: true,
+  })
+);
+// Serve uploaded files
+app.use('/uploads', express.static('uploads'));
 app.use(express.json());
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);

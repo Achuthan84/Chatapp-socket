@@ -11,6 +11,6 @@ const messageSchema = new mongoose.Schema({
         require: true
     },
     text: String,
-    fileurl: String
+    fileUrl: String
 }, { timestamps: true });
 export default mongoose.model("Message", messageSchema);

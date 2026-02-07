@@ -7,20 +7,22 @@ interface Jwtpayload {
 export const Protect = async (req: Request & { user?: Jwtpayload }, res: Response, next: NextFunction) => {
 
     const authHeader = req.headers.authorization;
-    if (!authHeader || authHeader.startsWith("bearer ")) {
-        return res.status(401).json({ msg: "Not authorized" })
+    if (!authHeader || !/^Bearer\s+/i.test(String(authHeader))) {
+        console.warn('[Auth] Missing or malformed Authorization header:', authHeader);
+        return res.status(401).json({ msg: "Not authorized" });
     }
 
-    const token = authHeader.split(" ")[1]
+    const token = String(authHeader).split(/\s+/)[1];
 
     try {
         const decoded = jwt.verify(
             token,
             process.env.SECRET_TOKEN as string  
         ) as Jwtpayload;
-        req.user = decoded
+        req.user = decoded;
         next();
-    } catch {
+    } catch (err) {
+        console.warn('[Auth] Token verification failed:', err);
         res.status(401).json({ message: "Token invalid" });
     }
 }
